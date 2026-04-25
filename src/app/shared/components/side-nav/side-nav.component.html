@@ -1,0 +1,60 @@
+<aside class="side-nav" [class.open]="isOpen">
+  <div class="side-nav__inner">
+    <!-- Nav Sections -->
+    <nav class="nav-tree">
+      <ng-container *ngFor="let section of filteredNavTree">
+        <!-- Category Header -->
+        <div class="nav-category" (click)="toggleSection(section.id, $event)">
+          <div class="nav-category__left">
+            <span class="material-symbols-outlined nav-icon">{{ section.icon }}</span>
+            <span class="nav-category__label">{{ section.title }}</span>
+          </div>
+          <span class="material-symbols-outlined chevron" [class.expanded]="isExpanded(section.id)">
+            chevron_right
+          </span>
+        </div>
+
+        <!-- Children -->
+        <div class="nav-children" [class.open]="isExpanded(section.id)" *ngIf="section.children?.length">
+          <ng-container *ngFor="let child of section.children">
+            <a
+              class="nav-item"
+              [class.active]="isActive(child.id)"
+              href="#"
+              (click)="navigate(child, $event)"
+            >
+              <span class="material-symbols-outlined nav-icon" *ngIf="child.icon">{{ child.icon }}</span>
+              <span>{{ child.title }}</span>
+              <span class="chip chip-get label-caps" *ngIf="child.type === 'api'">API</span>
+            </a>
+
+            <!-- Grandchildren -->
+            <div class="nav-grandchildren" *ngIf="child.children?.length && isActive(child.id)">
+              <a
+                class="nav-item nav-item--sub"
+                [class.active]="isActive(sub.id)"
+                href="#"
+                (click)="navigate(sub, $event)"
+                *ngFor="let sub of child.children"
+              >
+                <span class="sub-dot"></span>
+                {{ sub.title }}
+              </a>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </nav>
+  </div>
+
+  <!-- Footer -->
+  <div class="side-nav__footer">
+    <div class="community-card">
+      <p class="community-card__title">Need help?</p>
+      <p class="community-card__desc">Join our developer Discord for community support.</p>
+      <button class="btn-ghost" style="width:100%; justify-content:center; font-size:0.7rem;">
+        JOIN COMMUNITY
+      </button>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,199 @@
+<div class="docs-layout" *ngIf="doc">
+  <!-- Main Content -->
+  <main class="docs-content fade-in">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs label-caps">
+      <ng-container *ngFor="let crumb of doc.breadcrumb; let last = last; let i = index">
+        <span [class.active]="last">{{ crumb }}</span>
+        <span class="material-symbols-outlined sep" *ngIf="!last">chevron_right</span>
+      </ng-container>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+      <div class="page-header__top">
+        <h1>{{ doc.title }}</h1>
+        <button
+          class="btn-ghost bookmark-btn"
+          [class.bookmarked]="isFavorite"
+          (click)="toggleFavorite()"
+          [title]="isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+        >
+          <span class="material-symbols-outlined" [style.font-variation-settings]="isFavorite ? '\'FILL\' 1' : '\'FILL\' 0'">
+            star
+          </span>
+          <span>{{ isFavorite ? 'Saved' : 'Bookmark' }}</span>
+        </button>
+      </div>
+      <p class="page-subtitle">
+        Welcome to the DevDocs core documentation. Learn how to integrate our robust API into your
+        existing architecture with minimal friction and maximum performance.
+      </p>
+      <div class="bookmark-toast" [class.visible]="bookmarkSuccess">
+        <span class="material-symbols-outlined">check_circle</span>
+        Added to favorites
+      </div>
+    </header>
+
+    <!-- Introduction Doc -->
+    <div *ngIf="docId === 'introduction'" class="prose-content">
+      <!-- Overview -->
+      <section class="content-section" id="overview">
+        <h2>Overview</h2>
+        <p>
+          The DevDocs ecosystem is designed for high-concurrency environments. Whether you're building
+          a simple automation script or a global microservices architecture, our tools provide the
+          consistency you need.
+        </p>
+        <blockquote>
+          "DevDocs has reduced our deployment time by 40% while maintaining 99.99% uptime." — Engineering Lead, Acme Corp
+        </blockquote>
+      </section>
+
+      <!-- Code Block -->
+      <section class="content-section" id="quick-init">
+        <div class="section-header">
+          <h2>Quick Initialization</h2>
+        </div>
+        <p>Install the core package using your preferred package manager:</p>
+        <div class="code-block">
+          <div class="code-block__header">
+            <span class="label-caps lang-tag">BASH</span>
+            <button class="btn-ghost copy-btn" (click)="copyCode('npm install @devdocs/core')">
+              <span class="material-symbols-outlined">content_copy</span>
+              {{ copiedCode ? 'COPIED!' : 'COPY' }}
+            </button>
+          </div>
+          <pre><code class="lang-bash">npm install &#64;devdocs/core</code></pre>
+        </div>
+
+        <p style="margin-top: 1rem;">Then initialize the client in your application:</p>
+        <div class="code-block">
+          <div class="code-block__header">
+            <span class="label-caps lang-tag">JAVASCRIPT</span>
+            <button class="btn-ghost copy-btn" (click)="copyCode(jsCode)">
+              <span class="material-symbols-outlined">content_copy</span>
+              {{ copiedCode ? 'COPIED!' : 'COPY' }}
+            </button>
+          </div>
+          <pre><code>{{ jsCode }}</code></pre>
+        </div>
+      </section>
+
+      <!-- Feature Cards -->
+      <section class="content-section" id="core-features">
+        <h2>Core Features</h2>
+        <div class="feature-grid">
+          <div class="feature-card" *ngFor="let feature of features">
+            <span class="material-symbols-outlined feature-icon" [style.color]="feature.color">{{ feature.icon }}</span>
+            <h4>{{ feature.title }}</h4>
+            <p>{{ feature.desc }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Config Table -->
+      <section class="content-section" id="configuration">
+        <h2>Configuration Parameters</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="label-caps">PARAMETER</th>
+                <th class="label-caps">TYPE</th>
+                <th class="label-caps">DEFAULT</th>
+                <th class="label-caps">DESCRIPTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of configParams">
+                <td><code>{{ p.name }}</code></td>
+                <td><span class="type-badge">{{ p.type }}</span></td>
+                <td><span class="default-val">{{ p.default }}</span></td>
+                <td>{{ p.desc }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Next Steps -->
+      <section class="content-section" id="next-steps">
+        <h2>Next Steps</h2>
+        <p>Once initialized, explore the API Reference for a complete listing of available endpoints, or jump into the Quick Start Guide for practical examples.</p>
+        <div class="next-step-cards">
+          <div class="next-step-card" (click)="navigate('architecture')">
+            <span class="material-symbols-outlined">account_tree</span>
+            <div>
+              <h5>Architecture Overview</h5>
+              <p>Understand how the system is structured</p>
+            </div>
+            <span class="material-symbols-outlined arrow">arrow_forward</span>
+          </div>
+          <div class="next-step-card" (click)="navigate('routing')">
+            <span class="material-symbols-outlined">route</span>
+            <div>
+              <h5>Routing Guide</h5>
+              <p>Learn nested routing with Angular</p>
+            </div>
+            <span class="material-symbols-outlined arrow">arrow_forward</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Generic Doc -->
+    <div *ngIf="docId !== 'introduction'" class="prose-content">
+      <ng-container *ngFor="let section of parsedSections">
+        <section class="content-section" [id]="section.id">
+          <h2>{{ section.title }}</h2>
+          <div class="generic-content markdown-body" [innerHTML]="section.html"></div>
+        </section>
+      </ng-container>
+    </div>
+
+    <!-- Page Navigation -->
+    <footer class="page-nav">
+      <a class="page-nav__link" *ngIf="previousDoc" (click)="navigateToDoc(previousDoc.id)">
+        <span class="label-caps">PREVIOUS</span>
+        <span class="page-nav__title">
+          <span class="material-symbols-outlined">arrow_back</span>
+          {{ previousDoc.title }}
+        </span>
+      </a>
+      <span *ngIf="!previousDoc"></span>
+      <a class="page-nav__link page-nav__link--right" *ngIf="nextDoc" (click)="navigateToDoc(nextDoc.id)">
+        <span class="label-caps">NEXT</span>
+        <span class="page-nav__title">
+          {{ nextDoc.title }}
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </a>
+    </footer>
+  </main>
+
+  <!-- Table of Contents -->
+  <aside class="toc" *ngIf="tocEnabled">
+    <p class="label-caps toc__title">ON THIS PAGE</p>
+    <nav class="toc__nav">
+      <div class="toc__stepper-line"></div>
+      <a
+        class="toc__item"
+        [class.toc__item--nested]="item.level > 2"
+        [class.active]="activeTocId === item.id"
+        [style.--toc-indent.px]="item.level > 2 ? (item.level - 2) * 14 : 0"
+        *ngFor="let item of toc"
+        [attr.href]="'#' + item.id"
+        (click)="scrollToSection(item.id, $event)"
+      >
+        {{ item.title }}
+      </a>
+    </nav>
+
+    <div class="toc__card">
+      <h5>Need help?</h5>
+      <p>Join our developer Discord for community support and regular updates.</p>
+      <button class="btn-ghost" style="width:100%; justify-content:center; font-size:0.7rem; margin-top:8px;">JOIN COMMUNITY</button>
+    </div>
+  </aside>
+</div>

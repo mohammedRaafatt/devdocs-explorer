@@ -1,0 +1,21 @@
+<header class="top-nav">
+  <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Toggle menu">
+    <span class="material-symbols-outlined">menu</span>
+  </button>
+  <div class="top-nav__brand">
+    <div class="brand-icon"><span class="material-symbols-outlined">code</span></div>
+    <span class="brand-name">DevDocs Explorer</span>
+    <span class="brand-version label-caps">v2.4.0</span>
+  </div>
+  <div class="top-nav__search">
+    <span class="material-symbols-outlined search-icon">search</span>
+    <input #globalFilterInput type="text" class="search-input" placeholder="Filter docs..." [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" />
+    <kbd class="label-caps">CTRL+K</kbd>
+  </div>
+  <div class="top-nav__actions">
+    <button class="nav-btn" (click)="goToFavorites()" title="Favorites" routerLinkActive="nav-btn--active" [routerLink]="['/favorites']"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span></button>
+    <button class="nav-btn" (click)="goToSettings()" title="Settings" routerLinkActive="nav-btn--active" [routerLink]="['/settings']"><span class="material-symbols-outlined">settings</span></button>
+    <div class="nav-divider"></div>
+    <div class="user-avatar" title="User Profile"><span class="material-symbols-outlined">person</span></div>
+  </div>
+</header>

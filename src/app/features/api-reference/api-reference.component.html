@@ -1,0 +1,138 @@
+<div class="api-page fade-in">
+  <!-- Page Header -->
+  <div class="api-page__header">
+    <nav class="breadcrumbs label-caps">
+      <span>DOCS</span>
+      <span class="material-symbols-outlined sep">chevron_right</span>
+      <span class="active">API REFERENCE</span>
+    </nav>
+    <h1>API Reference</h1>
+    <p>Complete listing of all available REST API endpoints. Base URL: <code>https://api.devdocs.io/v1</code></p>
+
+    <div class="api-meta-row">
+      <div class="meta-chip">
+        <span class="material-symbols-outlined">hub</span>
+        REST / JSON
+      </div>
+      <div class="meta-chip">
+        <span class="material-symbols-outlined">lock</span>
+        Bearer Auth
+      </div>
+      <div class="meta-chip">
+        <span class="material-symbols-outlined">speed</span>
+        100 req/min
+      </div>
+      <div class="meta-chip">
+        <span class="material-symbols-outlined">verified</span>
+        v1 Stable
+      </div>
+    </div>
+  </div>
+
+  <!-- Endpoints List -->
+  <div class="endpoints-list">
+    <div
+      class="endpoint-card"
+      *ngFor="let ep of displayedEndpoints"
+      [id]="ep.id"
+      [class.expanded]="isExpanded(ep.id)"
+    >
+      <!-- Endpoint Header (Accordion trigger) -->
+      <div class="endpoint-card__header" (click)="toggleEndpoint(ep.id)">
+        <div class="endpoint-card__left">
+          <span [class]="methodClass(ep.method) + ' label-caps method-chip'">{{ ep.method }}</span>
+          <code class="endpoint-path">{{ ep.path }}</code>
+        </div>
+        <div class="endpoint-card__right">
+          <span class="endpoint-summary">{{ ep.summary }}</span>
+          <div class="endpoint-actions" (click)="$event.stopPropagation()">
+            <button class="action-btn" (click)="copyEndpoint(ep)" [title]="copiedId === ep.id ? 'Copied!' : 'Copy cURL'">
+              <span class="material-symbols-outlined">{{ copiedId === ep.id ? 'check' : 'content_copy' }}</span>
+            </button>
+            <button class="action-btn" [class.bookmarked]="isBookmarked(ep.id)" (click)="toggleBookmark(ep)" title="Bookmark">
+              <span class="material-symbols-outlined" [style.font-variation-settings]="isBookmarked(ep.id) ? '\'FILL\' 1' : '\'FILL\' 0'">star</span>
+            </button>
+          </div>
+          <span class="material-symbols-outlined expand-icon">{{ isExpanded(ep.id) ? 'expand_less' : 'expand_more' }}</span>
+        </div>
+      </div>
+
+      <!-- Endpoint Detail Panel -->
+      <div class="endpoint-card__body" *ngIf="isExpanded(ep.id)">
+        <p class="endpoint-desc">{{ ep.description }}</p>
+
+        <!-- Parameters -->
+        <div class="detail-section" *ngIf="ep.parameters && ep.parameters.length > 0">
+          <h4 class="label-caps">PARAMETERS</h4>
+          <div class="params-table">
+            <div class="params-table__row params-table__row--header">
+              <span class="label-caps">NAME</span>
+              <span class="label-caps">IN</span>
+              <span class="label-caps">TYPE</span>
+              <span class="label-caps">REQUIRED</span>
+              <span class="label-caps">DESCRIPTION</span>
+            </div>
+            <div class="params-table__row" *ngFor="let p of ep.parameters">
+              <code class="param-name">{{ p.name }}</code>
+              <span class="param-in label-caps">{{ p.in }}</span>
+              <span class="param-type">{{ p.type }}</span>
+              <span class="param-required" [class.yes]="p.required">{{ p.required ? 'Yes' : 'No' }}</span>
+              <span class="param-desc">{{ p.description }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request Body -->
+        <div class="detail-section" *ngIf="ep.requestBody">
+          <h4 class="label-caps">REQUEST BODY</h4>
+          <div class="code-block">
+            <div class="code-block__header">
+              <span class="label-caps">JSON</span>
+              <button class="btn-ghost copy-btn" (click)="copyEndpoint(ep)">
+                <span class="material-symbols-outlined">content_copy</span>
+                COPY
+              </button>
+            </div>
+            <pre><code>{{ ep.requestBody | json }}</code></pre>
+          </div>
+        </div>
+
+        <!-- Responses -->
+        <div class="detail-section" *ngIf="ep.responses && ep.responses.length > 0">
+          <h4 class="label-caps">RESPONSES</h4>
+          <div class="responses-list">
+            <div class="response-item" *ngFor="let r of ep.responses">
+              <span class="response-status" [class]="getStatusClass(r.status)">{{ r.status }}</span>
+              <div class="response-detail">
+                <p class="response-desc">{{ r.description }}</p>
+                <div class="code-block" *ngIf="r.example">
+                  <div class="code-block__header">
+                    <span class="label-caps">EXAMPLE RESPONSE</span>
+                  </div>
+                  <pre><code>{{ r.example }}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- cURL Example -->
+        <div class="detail-section">
+          <h4 class="label-caps">CURL EXAMPLE</h4>
+          <div class="code-block">
+            <div class="code-block__header">
+              <span class="label-caps">BASH</span>
+              <button class="btn-ghost copy-btn" (click)="copyEndpoint(ep)">
+                <span class="material-symbols-outlined">content_copy</span>
+                {{ copiedId === ep.id ? 'COPIED!' : 'COPY' }}
+              </button>
+            </div>
+            <pre><code class="curl-code">curl -X {{ ep.method }} https://api.devdocs.io{{ ep.path }} \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json"</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

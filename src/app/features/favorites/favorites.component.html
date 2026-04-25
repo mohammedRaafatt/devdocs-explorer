@@ -1,0 +1,56 @@
+<div class="favorites-page fade-in">
+  <div class="page-header">
+    <div class="page-header__left">
+      <h1>
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; color: #fbbf24;">star</span>
+        Favorites
+      </h1>
+      <p>Your bookmarked documentation pages and API references.</p>
+    </div>
+    <div class="stats-badge" *ngIf="favorites.length > 0">
+      <span class="label-caps">{{ favorites.length }} SAVED</span>
+    </div>
+  </div>
+
+  <!-- Favorites Grid -->
+  <div class="favorites-grid" *ngIf="favorites.length > 0">
+    <div class="fav-card" *ngFor="let item of favorites">
+      <div class="fav-card__header">
+        <span class="chip label-caps" [class.chip-post]="item.type === 'api'" [class.chip-get]="item.type === 'doc'">
+          {{ item.type === 'api' ? 'API' : 'DOC' }}
+        </span>
+        <span class="fav-card__section label-caps">{{ item.section }}</span>
+        <button class="remove-btn" (click)="remove(item)" title="Remove from favorites">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <h3 class="fav-card__title" (click)="navigateTo(item)">{{ item.title }}</h3>
+      <p class="fav-card__url">{{ item.url }}</p>
+
+      <div class="fav-card__footer">
+        <span class="fav-card__date">
+          <span class="material-symbols-outlined">schedule</span>
+          Saved {{ formatDate(item.savedAt) }}
+        </span>
+        <button class="btn-ghost fav-open-btn" (click)="navigateTo(item)">
+          Open
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="favorites.length === 0">
+    <div class="empty-state__icon">
+      <span class="material-symbols-outlined">star_border</span>
+    </div>
+    <h3>No favorites yet</h3>
+    <p>Click the <strong>Bookmark</strong> button on any documentation page or API endpoint to save it here for quick access.</p>
+    <button class="btn-primary" routerLink="/docs/introduction">
+      <span class="material-symbols-outlined">menu_book</span>
+      Browse Documentation
+    </button>
+  </div>
+</div>

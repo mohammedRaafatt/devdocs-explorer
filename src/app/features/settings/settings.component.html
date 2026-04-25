@@ -1,0 +1,171 @@
+<div class="settings-page fade-in">
+  <div class="page-header">
+    <h1>
+      <span class="material-symbols-outlined">settings</span>
+      Settings
+    </h1>
+    <p>Manage your API integrations, display preferences, and account data.</p>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Left Column -->
+    <div class="settings-column">
+
+      <!-- GitHub API Token -->
+      <section class="settings-card">
+        <div class="settings-card__header">
+          <div class="settings-card__icon" style="background: rgba(33,150,243,0.12); color: var(--primary);">
+            <span class="material-symbols-outlined">key</span>
+          </div>
+          <div>
+            <h3>GitHub API Token</h3>
+            <p>Connect to fetch private repositories and documentation.</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label-caps">PERSONAL ACCESS TOKEN</label>
+          <div class="input-wrapper">
+            <input
+              [type]="showToken ? 'text' : 'password'"
+              [(ngModel)]="githubToken"
+              placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+              class="form-input"
+            />
+            <button class="toggle-btn" (click)="showToken = !showToken">
+              <span class="material-symbols-outlined">{{ showToken ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label-caps">ORGANIZATION (OPTIONAL)</label>
+          <input
+            type="text"
+            [(ngModel)]="githubOrg"
+            placeholder="e.g. my-company"
+            class="form-input"
+          />
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary" (click)="saveToken()">
+            <span class="material-symbols-outlined">save</span>
+            Save Token
+          </button>
+          <div class="success-toast" [class.visible]="savedSuccess">
+            <span class="material-symbols-outlined">check_circle</span>
+            Token saved successfully!
+          </div>
+        </div>
+      </section>
+
+      <!-- API Sources -->
+      <section class="settings-card">
+        <div class="settings-card__header">
+          <div class="settings-card__icon" style="background: rgba(168,85,247,0.12); color: var(--tertiary);">
+            <span class="material-symbols-outlined">electrical_services</span>
+          </div>
+          <div>
+            <h3>API Sources</h3>
+            <p>Enable or disable external documentation sources.</p>
+          </div>
+        </div>
+
+        <div class="source-list">
+          <div class="source-item" *ngFor="let source of apiSources">
+            <div class="source-item__left">
+              <span class="material-symbols-outlined source-icon">{{ source.icon }}</span>
+              <span class="source-label">{{ source.label }}</span>
+            </div>
+            <div class="toggle" [class.on]="source.enabled" (click)="toggleSource(source)">
+              <div class="toggle__knob"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column -->
+    <div class="settings-column">
+
+      <!-- Display Settings -->
+      <section class="settings-card">
+        <div class="settings-card__header">
+          <div class="settings-card__icon" style="background: rgba(74,222,128,0.12); color: #4ade80;">
+            <span class="material-symbols-outlined">palette</span>
+          </div>
+          <div>
+            <h3>Display</h3>
+            <p>Customize fonts, themes, and layout.</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label-caps">THEME</label>
+          <div class="option-chips">
+            <div class="option-chip" [class.active]="displaySettings.theme === 'dark'" (click)="setTheme('dark')">Dark</div>
+            <div class="option-chip" [class.active]="displaySettings.theme === 'light'" (click)="setTheme('light')">Light</div>
+            <div class="option-chip" [class.active]="displaySettings.theme === 'system'" (click)="setTheme('system')">System</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label-caps">FONT SIZE</label>
+          <div class="option-chips">
+            <div class="option-chip" [class.active]="displaySettings.fontSize === 'small'" (click)="setFontSize('small')">Small</div>
+            <div class="option-chip" [class.active]="displaySettings.fontSize === 'medium'" (click)="setFontSize('medium')">Medium</div>
+            <div class="option-chip" [class.active]="displaySettings.fontSize === 'large'" (click)="setFontSize('large')">Large</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label-caps">CODE FONT</label>
+          <select class="form-input form-select" [(ngModel)]="displaySettings.codeFont" (ngModelChange)="onCodeFontChange($event)">
+            <option value="fira-code">Fira Code</option>
+            <option value="jetbrains-mono">JetBrains Mono</option>
+            <option value="cascadia">Cascadia Code</option>
+            <option value="source-code-pro">Source Code Pro</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <p class="toggle-label">Table of Contents</p>
+            <p class="toggle-desc">Show the ToC sidebar on doc pages</p>
+          </div>
+          <div class="toggle" [class.on]="displaySettings.tocEnabled" (click)="toggleTocEnabled()">
+            <div class="toggle__knob"></div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <p class="toggle-label">Animations</p>
+            <p class="toggle-desc">Enable page transition animations</p>
+          </div>
+          <div class="toggle" [class.on]="displaySettings.animationsEnabled" (click)="toggleAnimationsEnabled()">
+            <div class="toggle__knob"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Danger Zone -->
+      <section class="settings-card settings-card--danger">
+        <div class="settings-card__header">
+          <div class="settings-card__icon" style="background: rgba(239,68,68,0.12); color: var(--error);">
+            <span class="material-symbols-outlined">warning</span>
+          </div>
+          <div>
+            <h3>Danger Zone</h3>
+            <p>Irreversible actions — proceed with caution.</p>
+          </div>
+        </div>
+        <button class="btn-danger" (click)="clearAllData()">
+          <span class="material-symbols-outlined">delete_forever</span>
+          Clear All Data
+        </button>
+      </section>
+    </div>
+  </div>
+</div>

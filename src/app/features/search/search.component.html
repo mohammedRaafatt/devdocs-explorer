@@ -1,0 +1,62 @@
+<div class="search-page fade-in">
+  <div class="search-page__header">
+    <h1>Search Documentation</h1>
+    <div class="search-bar-wrapper">
+      <span class="material-symbols-outlined">search</span>
+      <input
+        type="text"
+        class="search-bar"
+        placeholder="Search for endpoints, guides, concepts..."
+        [(ngModel)]="query"
+        (ngModelChange)="onSearch($event)"
+        autofocus
+      />
+      <kbd class="label-caps" *ngIf="!query">⌘K</kbd>
+    </div>
+    <p class="search-meta label-caps" *ngIf="query">
+      {{ results.length }} RESULT{{ results.length !== 1 ? 'S' : '' }} FOR "{{ query }}"
+    </p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">
+    <div class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-list" *ngIf="!isLoading && results.length > 0">
+    <div class="result-item" *ngFor="let r of results" (click)="navigateTo(r)">
+      <div class="result-item__meta">
+        <span class="chip label-caps" [class.chip-post]="r.type === 'api'" [class.chip-get]="r.type === 'doc'">
+          {{ r.type === 'api' ? 'API' : 'DOC' }}
+        </span>
+        <span class="breadcrumb-path label-caps">{{ r.breadcrumb.join(' › ') }}</span>
+      </div>
+      <h3 class="result-item__title" [innerHTML]="highlight(r.title, query)"></h3>
+      <p class="result-item__excerpt" [innerHTML]="highlight(r.excerpt, query)"></p>
+      <div class="result-item__footer">
+        <span class="material-symbols-outlined">arrow_forward</span>
+        <span>Open article</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading && query && results.length === 0">
+    <span class="material-symbols-outlined">search_off</span>
+    <h3>No results found</h3>
+    <p>Try different keywords or browse the sidebar.</p>
+  </div>
+
+  <!-- Prompt State -->
+  <div class="prompt-state" *ngIf="!query">
+    <div class="suggestion-grid">
+      <div class="suggestion" *ngFor="let s of suggestions" (click)="onSearch(s.term)">
+        <span class="material-symbols-outlined">{{ s.icon }}</span>
+        <span>{{ s.term }}</span>
+      </div>
+    </div>
+  </div>
+</div>

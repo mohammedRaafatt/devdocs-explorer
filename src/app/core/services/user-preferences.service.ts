@@ -78,6 +78,8 @@ export class UserPreferencesService {
         : settings.theme;
 
     root.setAttribute('data-theme', actualTheme);
+    body.classList.toggle('material-theme-light', actualTheme === 'light');
+    body.classList.toggle('material-theme-dark', actualTheme === 'dark');
     body.classList.toggle('animations-disabled', !settings.animationsEnabled);
 
     const fontMap: Record<FontSizeMode, string> = {

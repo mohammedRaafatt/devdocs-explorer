@@ -19,8 +19,6 @@ export class SettingsComponent {
 
   apiSources = [
     { id: 'github', label: 'GitHub API', enabled: true, icon: 'code' },
-    { id: 'spacex', label: 'SpaceX API', enabled: false, icon: 'rocket_launch' },
-    { id: 'npm', label: 'npm Registry', enabled: false, icon: 'inventory_2' },
   ];
 
   displaySettings: DisplaySettings;

@@ -673,9 +673,6 @@ Checklist:
     if (sources.github && token.trim()) {
       requests.push(this.fetchGithubDocs(token, org));
     }
-    if (sources.spacex) {
-      requests.push(this.fetchSpaceXDocs());
-    }
 
     if (!requests.length) {
       this.applyExternalDocs([]);
@@ -697,9 +694,9 @@ Checklist:
   private loadApiSources(): ApiSources {
     try {
       const raw = localStorage.getItem('devdocs_api_sources');
-      return { github: true, spacex: false, ...(raw ? JSON.parse(raw) : {}) };
+      return { github: true, ...(raw ? JSON.parse(raw) : {}) };
     } catch {
-      return { github: true, spacex: false };
+      return { github: true };
     }
   }
 
@@ -753,20 +750,6 @@ Checklist:
     );
   }
 
-  private fetchSpaceXDocs(): Observable<ExternalDoc[]> {
-    const body = {
-      query: {},
-      options: {
-        sort: { date_utc: 'desc' },
-        limit: 10
-      }
-    };
-    return this.http.post<SpaceXQueryResponse>('https://api.spacexdata.com/v4/launches/query', body).pipe(
-      map((response) => response.docs.map((launch) => this.mapSpaceXLaunchToDoc(launch))),
-      catchError(() => of([]))
-    );
-  }
-
   private mapGithubRepoToDoc(repo: GithubRepo): ExternalDoc {
     const id = `github-repo-${this.slugify(repo.full_name)}`;
     const visibility = repo.private ? 'Private' : 'Public';
@@ -802,39 +785,6 @@ ${repo.description || 'No description provided.'}
     };
   }
 
-  private mapSpaceXLaunchToDoc(launch: SpaceXLaunch): ExternalDoc {
-    const id = `spacex-launch-${launch.id}`;
-    return {
-      id,
-      title: `SpaceX: ${launch.name}`,
-      icon: 'rocket_launch',
-      toc: [
-        { id: 'overview', title: 'Overview', level: 2 },
-        { id: 'launch-details', title: 'Launch Details', level: 2 },
-        { id: 'links', title: 'Links', level: 2 }
-      ],
-      content: `
-## Overview
-
-Mission **${launch.name}** from SpaceX data API.
-
-## Launch Details
-
-- Date (UTC): ${launch.date_utc}
-- Success: ${launch.success === null ? 'Unknown' : launch.success ? 'Yes' : 'No'}
-- Flight number: ${launch.flight_number}
-- Upcoming: ${launch.upcoming ? 'Yes' : 'No'}
-- Launchpad: ${launch.launchpad || 'Unknown'}
-
-## Links
-
-- Webcast: ${launch.links?.webcast || 'Not available'}
-- Article: ${launch.links?.article || 'Not available'}
-- Wikipedia: ${launch.links?.wikipedia || 'Not available'}
-`
-    };
-  }
-
   private slugify(value: string): string {
     return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   }
@@ -863,26 +813,6 @@ interface GithubRepo {
   pushed_at: string;
 }
 
-interface SpaceXQueryResponse {
-  docs: SpaceXLaunch[];
-}
-
-interface SpaceXLaunch {
-  id: string;
-  name: string;
-  date_utc: string;
-  success: boolean | null;
-  upcoming: boolean;
-  flight_number: number;
-  launchpad?: string;
-  links?: {
-    webcast?: string | null;
-    article?: string | null;
-    wikipedia?: string | null;
-  };
-}
-
 interface ApiSources {
   github: boolean;
-  spacex: boolean;
 }
